@@ -16,7 +16,7 @@ In this repository I study the standard `net/http` package in depth, from a firs
 
 ### Working with data
 
-- [ ] **06. JSON**: decoding, encoding, validation, unknown fields, `MaxBytesReader`
+- [x] **06. JSON**: decoding, encoding, validation, unknown fields, `MaxBytesReader`
 - [ ] **07. Forms and uploads**: `ParseForm`, `FormValue`, `PostForm`, `FormFile`, `MultipartReader`
 - [ ] **08. Cookies**: `SetCookie`, `HttpOnly`, `Secure`, `SameSite`, expiration
 - [ ] **09. Static files**: `FileServer`, `FileServerFS`, `ServeFile`, `ServeContent`, `embed`, caching, range requests
