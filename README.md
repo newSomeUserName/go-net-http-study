@@ -52,6 +52,8 @@ In this repository I study the standard `net/http` package in depth, from a firs
 | Day | Topic | What I learned |
 |-----|-------|----------------|
 | 1 | [Hello server](./01-hello-server) | `HandleFunc`, `ListenAndServe` |
+| 2 | [Json response](./02-json-response) | `json.NewEncoder`, `ResponseWriter.Header().Set()`, `Request.PathValue("")`, http.Error(io.Writer,description, status code)|
+| 2 | [Json request](./03-json-request) | `json.NewDecoder`, `ResponseWriter.Header().Set()`, `w.WriteHeader(status code)` |
 
 ## How to run
 
