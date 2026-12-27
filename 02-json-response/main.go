@@ -1,0 +1,56 @@
+package main
+
+import (
+	"encoding/json"
+	"log"
+	"net/http"
+	"strconv"
+)
+
+type Note struct {
+	Id    int    `json:"id"`
+	Title string `json:"title"`
+}
+
+var notes = []Note{
+	{Id: 1, Title: "GO is cool"},
+	{Id: 2, Title: "I like backend"},
+	{Id: 3, Title: "The weather today is GREAT"},
+}
+
+func ping(w http.ResponseWriter, r *http.Request) {
+	w.Write([]byte("pong"))
+}
+
+func getNotes(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(notes)
+}
+
+func getNote(w http.ResponseWriter, r *http.Request) {
+	strId := r.PathValue("id")
+
+	id, err := strconv.Atoi(strId)
+	if err != nil {
+		http.Error(w, "cannot convert "+strId+" to Int", http.StatusBadRequest)
+		return
+	}
+	for _, note := range notes {
+		if note.Id == id {
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(note)
+			return
+		}
+	}
+	http.Error(w, "Not Found", http.StatusNotFound)
+}
+func main() {
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /ping", ping)
+	mux.HandleFunc("GET /notes", getNotes)
+	mux.HandleFunc("GET /notes/{id}", getNote)
+
+	log.Println("started on :8080")
+	log.Fatal(http.ListenAndServe(":8080", mux))
+}
