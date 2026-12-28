@@ -52,12 +52,16 @@ In this repository I study the standard `net/http` package in depth, from a firs
 | Day | Topic | What I learned |
 |-----|-------|----------------|
 | 1 | [Hello server](./01-hello-server) | `HandleFunc`, `ListenAndServe` |
-| 2 | [Json response](./02-json-response) | `json.NewEncoder`, `ResponseWriter.Header().Set()`, `Request.PathValue("")`, http.Error(io.Writer,description, status code)|
+| 2 | [Json response](./02-json-response) | `json.NewEncoder`, `ResponseWriter.Header().Set()`, `Request.PathValue("")`, `http.Error(w, message, status code)` |
 | 2 | [Json request](./03-json-request) | `json.NewDecoder`, `ResponseWriter.Header().Set()`, `w.WriteHeader(status code)` |
+| 2 | [Delete request](./04-delete-request) | `DELETE` route, `slices.Delete`, `sync.Mutex`, `204 No Content` |
+| 3 | [Put request](./05-put-request) | `PUT` route, title validation, locking the mutex in every handler that uses the notes |
+| 3 | [Log middleware](./06-log-middleware) | `func(http.Handler) http.Handler`, `http.HandlerFunc`, `next.ServeHTTP`, `time.Since` |
+| 3 | [Code partition](./07-code-partition) | splitting code into `main.go`, `handler.go` and `store.go`, handlers as struct methods, `slices.Clone` |
 
 ## How to run
 
-You need [Go](https://go.dev/dl/) 1.25 or newer.
+You need [Go](https://go.dev/dl/) 1.27.4 or newer.
 
 ```bash
 git clone https://github.com/newSomeUserName/go-net-http-study.git
@@ -72,16 +76,44 @@ Start the server:
 go run ./01-hello-server
 ```
 
-Open http://localhost:8080 in a browser, or run this in another terminal:
+Open http://localhost:8080/hello?name=Go in a browser, or run this in another terminal:
 
 ```bash
-curl http://localhost:8080
+curl "http://localhost:8080/hello?name=Go"
 ```
 
 Expected response:
 
 ```text
-Hello, Go!
+Hello, Go
 ```
 
 Press `Ctrl+C` to stop the server.
+
+### 02–07. Notes API
+
+Lessons 02 to 07 build one notes API step by step. All of them use port 8080, so run one at a time. To start the latest version:
+
+```bash
+go run ./07-code-partition
+```
+
+| Method | Path | Description | Since lesson |
+|--------|------|-------------|--------------|
+| `GET` | `/ping` | Returns `pong` | 01 |
+| `GET` | `/notes` | List all notes | 02 |
+| `GET` | `/notes/{id}` | Get one note | 02 |
+| `POST` | `/notes` | Create a note | 03 |
+| `DELETE` | `/notes/{id}` | Delete a note | 04 |
+| `PUT` | `/notes/{id}` | Update a note's title | 05 |
+
+Notes are kept in memory, so changes are lost when the server stops. Lesson 07 starts with an empty list; lessons 02 to 06 start with three sample notes.
+
+Example requests (Bash):
+
+```bash
+curl -X POST http://localhost:8080/notes -d '{"title":"Learn Go"}'
+curl http://localhost:8080/notes
+curl -X PUT http://localhost:8080/notes/1 -d '{"title":"Learn net/http"}'
+curl -X DELETE http://localhost:8080/notes/1
+```
