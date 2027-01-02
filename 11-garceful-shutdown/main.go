@@ -79,6 +79,7 @@ func serve(srv *http.Server) error {
 	case err := <-errCh:
 		return err
 	case <-ctx.Done():
+		stop() //if we exec here stop(), than ctrl+c command could be executed again and we will lost graceful shutdown
 		log.Println("shutting down")
 	}
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
