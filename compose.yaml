@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:19
+    environment:
+      - POSTGRES_DB=notes
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_USER=german
+    volumes:
+      - db-notes:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U german -d notes"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+  api:
+    build:
+      context: .
+      dockerfile: 14-docker/Dockerfile
+    environment:
+      - DATABASE_URL=postgres://german:${DB_PASSWORD}@db:5432/notes
+    ports:
+      - "8080:8080"
+    depends_on:
+        db:
+          condition: service_healthy
+volumes:
+  db-notes:    
